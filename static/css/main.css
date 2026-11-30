@@ -849,14 +849,6 @@ border-bottom: 1px solid var(--border);}
 
 }
 
-
-/* PAUSE ON HOVER */
-
-.linkedin-carousel-wrapper:hover .linkedin-track {
-    animation-play-state: paused;
-}
-
-
 /* DESKTOP */
 
 @media (min-width: 721px) {
@@ -1111,8 +1103,27 @@ border-bottom: 1px solid var(--border);}
     -webkit-user-select: none;
 }
 
-/* Pause carousel when mouse hovers over it */
-.linkedin-carousel-wrapper:hover .linkedin-track {
+/* =========================================
+   SMART CAROUSEL PAUSE - DESKTOP ONLY
+   ========================================= */
+
+/* Hover pause only for mouse-enabled devices */
+
+@media (hover: hover) and (pointer: fine) {
+
+    .linkedin-carousel-wrapper:hover .linkedin-track {
+        animation-play-state: paused !important;
+    }
+
+    .linkedin-carousel-wrapper:focus-within .linkedin-track {
+        animation-play-state: paused !important;
+    }
+
+}
+
+/* Pause during active dragging */
+
+.linkedin-carousel-wrapper.is-dragging .linkedin-track {
     animation-play-state: paused !important;
 }
 
