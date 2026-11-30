@@ -3,7 +3,7 @@ title: "Global Service Delivery Leadership is no longer about managing SLAs and 
 date: 2026-11-30
 draft: false
 description: "The Role of the Modern Global Service Delivery Leadership"
-image: "/Evolving role of the CTO.png"
+image: "/Global Service Delivery - SustainableGrowth.png"
 linkedin_url: "https://lnkd.in/p/gk_-524C"
 categories:
   - GLOBAL SERVICE DELIVERY 
