@@ -185,23 +185,57 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (!carousel || !track) return;
 
+    let animation = track.getAnimations()[0];
+
+    if (!animation) return;
+
     let isDragging = false;
     let startX = 0;
     let startTime = 0;
-    let animation = null;
     let moved = false;
 
     const threshold = 5;
 
+    // Central pause/resume controller
+    function pauseCarousel() {
+        animation.pause();
+    }
+
+    function resumeCarousel() {
+        if (!isDragging) {
+            animation.play();
+        }
+    }
+
+    // =====================================
+    // MOUSE HOVER - DESKTOP
+    // =====================================
+
+    carousel.addEventListener("mouseenter", function (e) {
+
+        if (e.pointerType === "touch") return;
+
+        if (window.matchMedia(
+            "(hover: hover) and (pointer: fine)"
+        ).matches) {
+            pauseCarousel();
+        }
+
+    });
+
+    carousel.addEventListener("mouseleave", function () {
+        resumeCarousel();
+    });
+
+    // =====================================
+    // TOUCH / MOUSE INTERACTION
+    // =====================================
+
     carousel.addEventListener("pointerdown", function (e) {
 
-        if (e.pointerType === "mouse" && e.button !== 0) return;
-
-        animation = track.getAnimations().find(a =>
-            a.playState !== "finished"
-        );
-
-        if (!animation) return;
+        if (e.pointerType === "mouse" && e.button !== 0) {
+            return;
+        }
 
         isDragging = true;
         moved = false;
@@ -209,7 +243,8 @@ document.addEventListener("DOMContentLoaded", function () {
         startX = e.clientX;
         startTime = animation.currentTime || 0;
 
-        animation.pause();
+        // Immediately pause on touch or mouse press
+        pauseCarousel();
 
         carousel.classList.add("is-dragging");
 
@@ -217,15 +252,21 @@ document.addEventListener("DOMContentLoaded", function () {
 
     });
 
+    // =====================================
+    // DRAG LEFT / RIGHT
+    // =====================================
+
     carousel.addEventListener("pointermove", function (e) {
 
-        if (!isDragging || !animation) return;
+        if (!isDragging) return;
 
         const deltaX = e.clientX - startX;
 
         if (Math.abs(deltaX) > threshold) {
             moved = true;
         }
+
+        if (!moved) return;
 
         const distance = track.scrollWidth / 2;
 
@@ -245,6 +286,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
     });
 
+    // =====================================
+    // RELEASE TOUCH / MOUSE
+    // =====================================
+
     function stopDragging() {
 
         if (!isDragging) return;
@@ -253,9 +298,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
         carousel.classList.remove("is-dragging");
 
-        if (animation) {
-            animation.play();
-        }
+        resumeCarousel();
+
     }
 
     carousel.addEventListener(
@@ -273,62 +317,36 @@ document.addEventListener("DOMContentLoaded", function () {
         stopDragging
     );
 
-    // Prevent accidental navigation after dragging
+    // =====================================
+    // PREVENT CLICK AFTER DRAGGING
+    // =====================================
+
     carousel.addEventListener("click", function (e) {
 
         if (moved) {
+
             e.preventDefault();
             e.stopPropagation();
+
             moved = false;
+
         }
 
     }, true);
 
-});
-const cards = document.querySelectorAll(
-    ".linkedin-card"
-);
+    // =====================================
+    // KEYBOARD FOCUS
+    // =====================================
 
-cards.forEach(card => {
-
-    card.addEventListener("mouseenter", () => {
-        track.style.animationPlayState = "paused";
+    carousel.addEventListener("focusin", function () {
+        pauseCarousel();
     });
 
-    card.addEventListener("mouseleave", () => {
-        track.style.animationPlayState = "running";
-    });
-
-    card.addEventListener("focusin", () => {
-        track.style.animationPlayState = "paused";
-    });
-
-    card.addEventListener("focusout", () => {
-        track.style.animationPlayState = "running";
+    carousel.addEventListener("focusout", function () {
+        resumeCarousel();
     });
 
 });
-// =========================================
-// MOBILE TOUCH PAUSE / RESUME
-// =========================================
-
-carousel.addEventListener("touchstart", function () {
-
-    track.style.animationPlayState = "paused";
-
-}, { passive: true });
-
-carousel.addEventListener("touchend", function () {
-
-    track.style.animationPlayState = "running";
-
-}, { passive: true });
-
-carousel.addEventListener("touchcancel", function () {
-
-    track.style.animationPlayState = "running";
-
-}, { passive: true });
 
 </script>
 
