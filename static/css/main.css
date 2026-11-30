@@ -1074,22 +1074,21 @@ border-bottom: 1px solid var(--border);}
 }
 
 /* =========================================
-   LINKEDIN CAROUSEL - MOUSE & TOUCH SUPPORT
+   LINKEDIN CAROUSEL INTERACTION
+   DESKTOP + MOBILE
    ========================================= */
-
-/* Carousel viewport */
 
 .linkedin-carousel-wrapper {
     overflow: hidden;
-    position: relative;
     cursor: grab;
 
     touch-action: pan-y;
+
     user-select: none;
     -webkit-user-select: none;
 }
 
-/* Desktop mouse hover only */
+/* DESKTOP HOVER ONLY */
 
 @media (hover: hover) and (pointer: fine) {
 
@@ -1103,7 +1102,7 @@ border-bottom: 1px solid var(--border);}
 
 }
 
-/* Active mouse/touch dragging */
+/* ACTIVE TOUCH / DRAG */
 
 .linkedin-carousel-wrapper.is-dragging {
     cursor: grabbing;
@@ -1113,7 +1112,7 @@ border-bottom: 1px solid var(--border);}
     animation-play-state: paused !important;
 }
 
-/* Prevent image dragging without disabling image links */
+/* IMAGE INTERACTION */
 
 .linkedin-carousel-wrapper img {
     -webkit-user-drag: none;
@@ -1121,7 +1120,7 @@ border-bottom: 1px solid var(--border);}
     -webkit-user-select: none;
 }
 
-/* Prevent text selection during dragging */
+/* PREVENT TEXT SELECTION DURING DRAG */
 
 .linkedin-carousel-wrapper.is-dragging * {
     user-select: none;
