@@ -173,7 +173,7 @@
 {{ end }}
 
 <script>
-document.addEventListener("DOMContentLoaded", function () {
+    document.addEventListener("DOMContentLoaded", function () {
 
     const carousel = document.querySelector(
         ".linkedin-carousel-wrapper"
@@ -193,33 +193,33 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const threshold = 5;
 
-    // =====================================
-    // CENTRAL PAUSE / RESUME CONTROLLER
-    // =====================================
+    // ==================================
+    // PAUSE / RESUME
+    // ==================================
 
     function pauseCarousel() {
 
-        // CSS pause - works on mobile and desktop
-        carousel.classList.add("is-dragging");
+        animation = track.getAnimations()[0];
 
-        // Web Animation API pause
         if (animation) {
             animation.pause();
         }
+
+        carousel.classList.add("is-touching");
     }
 
     function resumeCarousel() {
 
-        carousel.classList.remove("is-dragging");
-
         if (animation) {
             animation.play();
         }
+
+        carousel.classList.remove("is-touching");
     }
 
-    // =====================================
+    // ==================================
     // DESKTOP HOVER
-    // =====================================
+    // ==================================
 
     if (window.matchMedia(
         "(hover: hover) and (pointer: fine)"
@@ -233,19 +233,16 @@ document.addEventListener("DOMContentLoaded", function () {
         carousel.addEventListener(
             "mouseleave",
             function () {
-
                 if (!isDragging) {
                     resumeCarousel();
                 }
-
             }
         );
-
     }
 
-    // =====================================
-    // TOUCH AND MOUSE PRESS
-    // =====================================
+    // ==================================
+    // MOBILE TOUCH + MOUSE PRESS
+    // ==================================
 
     carousel.addEventListener("pointerdown", function (e) {
 
@@ -258,33 +255,29 @@ document.addEventListener("DOMContentLoaded", function () {
 
         startX = e.clientX;
 
-        // Get existing CSS animation
-        animation = track.getAnimations().find(
-            a => a.playState !== "finished"
-        );
+        animation = track.getAnimations()[0];
 
         startTime = animation
             ? animation.currentTime || 0
             : 0;
 
-        // IMPORTANT: Pause immediately on touch
         pauseCarousel();
+
+        carousel.classList.add("is-dragging");
 
         try {
             carousel.setPointerCapture(e.pointerId);
-        } catch (err) {
-            // Continue if pointer capture is unavailable
-        }
+        } catch (err) {}
 
     });
 
-    // =====================================
-    // LEFT / RIGHT DRAG
-    // =====================================
+    // ==================================
+    // DRAG LEFT / RIGHT
+    // ==================================
 
     carousel.addEventListener("pointermove", function (e) {
 
-        if (!isDragging) return;
+        if (!isDragging || !animation) return;
 
         const deltaX = e.clientX - startX;
 
@@ -292,7 +285,7 @@ document.addEventListener("DOMContentLoaded", function () {
             moved = true;
         }
 
-        if (!moved || !animation) return;
+        if (!moved) return;
 
         const distance = track.scrollWidth / 2;
 
@@ -302,19 +295,16 @@ document.addEventListener("DOMContentLoaded", function () {
         if (!distance || !duration ||
             duration === Infinity) return;
 
-        const timeShift =
-            (deltaX / distance) * duration;
-
         animation.currentTime = Math.max(
             0,
-            startTime - timeShift
+            startTime - (deltaX / distance) * duration
         );
 
     });
 
-    // =====================================
+    // ==================================
     // RELEASE TOUCH / MOUSE
-    // =====================================
+    // ==================================
 
     function stopDragging() {
 
@@ -322,48 +312,24 @@ document.addEventListener("DOMContentLoaded", function () {
 
         isDragging = false;
 
+        carousel.classList.remove("is-dragging");
+
         resumeCarousel();
 
     }
 
-    carousel.addEventListener(
-        "pointerup",
-        stopDragging
-    );
+    carousel.addEventListener("pointerup", stopDragging);
 
-    carousel.addEventListener(
-        "pointercancel",
-        stopDragging
-    );
+    carousel.addEventListener("pointercancel", stopDragging);
 
     carousel.addEventListener(
         "lostpointercapture",
         stopDragging
     );
 
-    // =====================================
-    // KEYBOARD ACCESSIBILITY
-    // =====================================
-
-    carousel.addEventListener("focusin", function () {
-        pauseCarousel();
-    });
-
-    carousel.addEventListener("focusout", function () {
-
-        setTimeout(function () {
-
-            if (!carousel.contains(document.activeElement)) {
-                resumeCarousel();
-            }
-
-        }, 0);
-
-    });
-
-    // =====================================
-    // PREVENT CLICK AFTER DRAG
-    // =====================================
+    // ==================================
+    // PREVENT ACCIDENTAL CLICK AFTER DRAG
+    // ==================================
 
     carousel.addEventListener("click", function (e) {
 
