@@ -1110,3 +1110,18 @@ border-bottom: 1px solid var(--border);}
     user-select: none;
     -webkit-user-select: none;
 }
+
+/* Pause carousel when mouse hovers over it */
+.linkedin-carousel-wrapper:hover .linkedin-track {
+    animation-play-state: paused !important;
+}
+
+/* Pause while dragging */
+.linkedin-carousel-wrapper.is-dragging .linkedin-track {
+    animation-play-state: paused !important;
+}
+
+/* Pause when a particular post is highlighted */
+.linkedin-carousel-wrapper:focus-within .linkedin-track {
+    animation-play-state: paused !important;
+}
