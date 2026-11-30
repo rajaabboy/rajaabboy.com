@@ -1126,3 +1126,9 @@ border-bottom: 1px solid var(--border);}
     user-select: none;
     -webkit-user-select: none;
 }
+
+/* Pause while a user actively touches a card */
+
+.linkedin-carousel-wrapper.is-touching .linkedin-track {
+    animation-play-state: paused !important;
+}
