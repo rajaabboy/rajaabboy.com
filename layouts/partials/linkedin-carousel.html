@@ -185,10 +185,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (!carousel || !track) return;
 
-    let animation = track.getAnimations()[0];
-
-    if (!animation) return;
-
+    let animation = null;
     let isDragging = false;
     let startX = 0;
     let startTime = 0;
@@ -196,39 +193,58 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const threshold = 5;
 
-    // Central pause/resume controller
+    // =====================================
+    // CENTRAL PAUSE / RESUME CONTROLLER
+    // =====================================
+
     function pauseCarousel() {
-        animation.pause();
+
+        // CSS pause - works on mobile and desktop
+        carousel.classList.add("is-dragging");
+
+        // Web Animation API pause
+        if (animation) {
+            animation.pause();
+        }
     }
 
     function resumeCarousel() {
-        if (!isDragging) {
+
+        carousel.classList.remove("is-dragging");
+
+        if (animation) {
             animation.play();
         }
     }
 
     // =====================================
-    // MOUSE HOVER - DESKTOP
+    // DESKTOP HOVER
     // =====================================
 
-    carousel.addEventListener("mouseenter", function (e) {
+    if (window.matchMedia(
+        "(hover: hover) and (pointer: fine)"
+    ).matches) {
 
-        if (e.pointerType === "touch") return;
+        carousel.addEventListener(
+            "mouseenter",
+            pauseCarousel
+        );
 
-        if (window.matchMedia(
-            "(hover: hover) and (pointer: fine)"
-        ).matches) {
-            pauseCarousel();
-        }
+        carousel.addEventListener(
+            "mouseleave",
+            function () {
 
-    });
+                if (!isDragging) {
+                    resumeCarousel();
+                }
 
-    carousel.addEventListener("mouseleave", function () {
-        resumeCarousel();
-    });
+            }
+        );
+
+    }
 
     // =====================================
-    // TOUCH / MOUSE INTERACTION
+    // TOUCH AND MOUSE PRESS
     // =====================================
 
     carousel.addEventListener("pointerdown", function (e) {
@@ -241,19 +257,29 @@ document.addEventListener("DOMContentLoaded", function () {
         moved = false;
 
         startX = e.clientX;
-        startTime = animation.currentTime || 0;
 
-        // Immediately pause on touch or mouse press
+        // Get existing CSS animation
+        animation = track.getAnimations().find(
+            a => a.playState !== "finished"
+        );
+
+        startTime = animation
+            ? animation.currentTime || 0
+            : 0;
+
+        // IMPORTANT: Pause immediately on touch
         pauseCarousel();
 
-        carousel.classList.add("is-dragging");
-
-        carousel.setPointerCapture(e.pointerId);
+        try {
+            carousel.setPointerCapture(e.pointerId);
+        } catch (err) {
+            // Continue if pointer capture is unavailable
+        }
 
     });
 
     // =====================================
-    // DRAG LEFT / RIGHT
+    // LEFT / RIGHT DRAG
     // =====================================
 
     carousel.addEventListener("pointermove", function (e) {
@@ -266,7 +292,7 @@ document.addEventListener("DOMContentLoaded", function () {
             moved = true;
         }
 
-        if (!moved) return;
+        if (!moved || !animation) return;
 
         const distance = track.scrollWidth / 2;
 
@@ -296,8 +322,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
         isDragging = false;
 
-        carousel.classList.remove("is-dragging");
-
         resumeCarousel();
 
     }
@@ -318,7 +342,27 @@ document.addEventListener("DOMContentLoaded", function () {
     );
 
     // =====================================
-    // PREVENT CLICK AFTER DRAGGING
+    // KEYBOARD ACCESSIBILITY
+    // =====================================
+
+    carousel.addEventListener("focusin", function () {
+        pauseCarousel();
+    });
+
+    carousel.addEventListener("focusout", function () {
+
+        setTimeout(function () {
+
+            if (!carousel.contains(document.activeElement)) {
+                resumeCarousel();
+            }
+
+        }, 0);
+
+    });
+
+    // =====================================
+    // PREVENT CLICK AFTER DRAG
     // =====================================
 
     carousel.addEventListener("click", function (e) {
@@ -329,24 +373,10 @@ document.addEventListener("DOMContentLoaded", function () {
             e.stopPropagation();
 
             moved = false;
-
         }
 
     }, true);
 
-    // =====================================
-    // KEYBOARD FOCUS
-    // =====================================
-
-    carousel.addEventListener("focusin", function () {
-        pauseCarousel();
-    });
-
-    carousel.addEventListener("focusout", function () {
-        resumeCarousel();
-    });
-
 });
-
 </script>
 
