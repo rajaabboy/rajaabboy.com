@@ -308,29 +308,27 @@ cards.forEach(card => {
     });
 
 });
-// Mobile touch interaction
-cards.forEach(card => {
+// =========================================
+// MOBILE TOUCH PAUSE / RESUME
+// =========================================
 
-    // Pause when user touches a post
-    card.addEventListener("touchstart", () => {
-        track.style.animationPlayState = "paused";
-    }, { passive: true });
+carousel.addEventListener("touchstart", function () {
 
-    // Keep carousel paused while inspecting the post
-    card.addEventListener("touchmove", () => {
-        track.style.animationPlayState = "paused";
-    }, { passive: true });
+    track.style.animationPlayState = "paused";
 
-    // Resume when user releases touch
-    card.addEventListener("touchend", () => {
-        track.style.animationPlayState = "running";
-    });
+}, { passive: true });
 
-    card.addEventListener("touchcancel", () => {
-        track.style.animationPlayState = "running";
-    });
+carousel.addEventListener("touchend", function () {
 
-});
+    track.style.animationPlayState = "running";
+
+}, { passive: true });
+
+carousel.addEventListener("touchcancel", function () {
+
+    track.style.animationPlayState = "running";
+
+}, { passive: true });
 
 </script>
 
