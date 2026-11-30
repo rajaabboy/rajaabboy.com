@@ -1074,40 +1074,22 @@ border-bottom: 1px solid var(--border);}
 }
 
 /* =========================================
-   LinkedIn Carousel - Mouse & Touch Support
+   LINKEDIN CAROUSEL - MOUSE & TOUCH SUPPORT
    ========================================= */
+
+/* Carousel viewport */
 
 .linkedin-carousel-wrapper {
     overflow: hidden;
+    position: relative;
     cursor: grab;
+
     touch-action: pan-y;
     user-select: none;
     -webkit-user-select: none;
 }
 
-/* Active dragging */
-.linkedin-carousel-wrapper.is-dragging {
-    cursor: grabbing;
-}
-
-/* Prevent image dragging */
-.linkedin-carousel-wrapper img {
-    -webkit-user-drag: none;
-    user-select: none;
-    pointer-events: none;
-}
-
-/* Prevent text selection while dragging */
-.linkedin-carousel-wrapper.is-dragging * {
-    user-select: none;
-    -webkit-user-select: none;
-}
-
-/* =========================================
-   SMART CAROUSEL PAUSE - DESKTOP ONLY
-   ========================================= */
-
-/* Hover pause only for mouse-enabled devices */
+/* Desktop mouse hover only */
 
 @media (hover: hover) and (pointer: fine) {
 
@@ -1121,18 +1103,27 @@ border-bottom: 1px solid var(--border);}
 
 }
 
-/* Pause during active dragging */
+/* Active mouse/touch dragging */
+
+.linkedin-carousel-wrapper.is-dragging {
+    cursor: grabbing;
+}
 
 .linkedin-carousel-wrapper.is-dragging .linkedin-track {
     animation-play-state: paused !important;
 }
 
-/* Pause while dragging */
-.linkedin-carousel-wrapper.is-dragging .linkedin-track {
-    animation-play-state: paused !important;
+/* Prevent image dragging without disabling image links */
+
+.linkedin-carousel-wrapper img {
+    -webkit-user-drag: none;
+    user-select: none;
+    -webkit-user-select: none;
 }
 
-/* Pause when a particular post is highlighted */
-.linkedin-carousel-wrapper:focus-within .linkedin-track {
-    animation-play-state: paused !important;
+/* Prevent text selection during dragging */
+
+.linkedin-carousel-wrapper.is-dragging * {
+    user-select: none;
+    -webkit-user-select: none;
 }
