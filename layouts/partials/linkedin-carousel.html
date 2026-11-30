@@ -308,6 +308,29 @@ cards.forEach(card => {
     });
 
 });
+// Mobile touch interaction
+cards.forEach(card => {
+
+    // Pause when user touches a post
+    card.addEventListener("touchstart", () => {
+        track.style.animationPlayState = "paused";
+    }, { passive: true });
+
+    // Keep carousel paused while inspecting the post
+    card.addEventListener("touchmove", () => {
+        track.style.animationPlayState = "paused";
+    }, { passive: true });
+
+    // Resume when user releases touch
+    card.addEventListener("touchend", () => {
+        track.style.animationPlayState = "running";
+    });
+
+    card.addEventListener("touchcancel", () => {
+        track.style.animationPlayState = "running";
+    });
+
+});
 
 </script>
 
