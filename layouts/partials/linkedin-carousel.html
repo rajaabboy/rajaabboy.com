@@ -171,3 +171,118 @@
 </section>
 
 {{ end }}
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const carousel = document.querySelector(
+        ".linkedin-carousel-wrapper"
+    );
+
+    const track = document.querySelector(
+        ".linkedin-track"
+    );
+
+    if (!carousel || !track) return;
+
+    let isDragging = false;
+    let startX = 0;
+    let startTime = 0;
+    let animation = null;
+    let moved = false;
+
+    const threshold = 5;
+
+    carousel.addEventListener("pointerdown", function (e) {
+
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+
+        animation = track.getAnimations().find(a =>
+            a.playState !== "finished"
+        );
+
+        if (!animation) return;
+
+        isDragging = true;
+        moved = false;
+
+        startX = e.clientX;
+        startTime = animation.currentTime || 0;
+
+        animation.pause();
+
+        carousel.classList.add("is-dragging");
+
+        carousel.setPointerCapture(e.pointerId);
+
+    });
+
+    carousel.addEventListener("pointermove", function (e) {
+
+        if (!isDragging || !animation) return;
+
+        const deltaX = e.clientX - startX;
+
+        if (Math.abs(deltaX) > threshold) {
+            moved = true;
+        }
+
+        const distance = track.scrollWidth / 2;
+
+        const duration = animation.effect
+            .getTiming().duration;
+
+        if (!distance || !duration ||
+            duration === Infinity) return;
+
+        const timeShift =
+            (deltaX / distance) * duration;
+
+        animation.currentTime = Math.max(
+            0,
+            startTime - timeShift
+        );
+
+    });
+
+    function stopDragging() {
+
+        if (!isDragging) return;
+
+        isDragging = false;
+
+        carousel.classList.remove("is-dragging");
+
+        if (animation) {
+            animation.play();
+        }
+    }
+
+    carousel.addEventListener(
+        "pointerup",
+        stopDragging
+    );
+
+    carousel.addEventListener(
+        "pointercancel",
+        stopDragging
+    );
+
+    carousel.addEventListener(
+        "lostpointercapture",
+        stopDragging
+    );
+
+    // Prevent accidental navigation after dragging
+    carousel.addEventListener("click", function (e) {
+
+        if (moved) {
+            e.preventDefault();
+            e.stopPropagation();
+            moved = false;
+        }
+
+    }, true);
+
+});
+</script>
