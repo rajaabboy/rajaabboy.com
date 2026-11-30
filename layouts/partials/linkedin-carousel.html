@@ -286,3 +286,27 @@ document.addEventListener("DOMContentLoaded", function () {
 
 });
 </script>
+
+const cards = document.querySelectorAll(
+    ".linkedin-card"
+);
+
+cards.forEach(card => {
+
+    card.addEventListener("mouseenter", () => {
+        track.style.animationPlayState = "paused";
+    });
+
+    card.addEventListener("mouseleave", () => {
+        track.style.animationPlayState = "running";
+    });
+
+    card.addEventListener("focusin", () => {
+        track.style.animationPlayState = "paused";
+    });
+
+    card.addEventListener("focusout", () => {
+        track.style.animationPlayState = "running";
+    });
+
+});
