@@ -1080,3 +1080,33 @@ border-bottom: 1px solid var(--border);}
         animation: none;
     }
 }
+
+/* =========================================
+   LinkedIn Carousel - Mouse & Touch Support
+   ========================================= */
+
+.linkedin-carousel-wrapper {
+    overflow: hidden;
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+/* Active dragging */
+.linkedin-carousel-wrapper.is-dragging {
+    cursor: grabbing;
+}
+
+/* Prevent image dragging */
+.linkedin-carousel-wrapper img {
+    -webkit-user-drag: none;
+    user-select: none;
+    pointer-events: none;
+}
+
+/* Prevent text selection while dragging */
+.linkedin-carousel-wrapper.is-dragging * {
+    user-select: none;
+    -webkit-user-select: none;
+}
