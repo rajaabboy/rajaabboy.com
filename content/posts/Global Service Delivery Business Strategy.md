@@ -4,7 +4,7 @@ date: 2026-11-30
 draft: false
 description: "The Role of the Modern Global Service Delivery Leadership"
 image: "/Global Service Delivery - SustainableGrowth.png"
-linkedin_url: "https://lnkd.in/p/gk_-524C"
+linkedin_url: "https://lnkd.in/p/g2WtGHnY"
 categories:
   - GLOBAL SERVICE DELIVERY 
   - DELIVERY EXCELLENCE & GOVERNANCE
@@ -43,4 +43,4 @@ How are you embedding AI guardrails and commercial ownership into your delivery 
 
 **Originally published on LinkedIn**
 
-[Read Original LinkedIn Post](https://lnkd.in/p/gk_-524C)
+[Read Original LinkedIn Post](https://lnkd.in/p/g2WtGHnY)
