@@ -244,63 +244,68 @@
     // MOBILE TOUCH + MOUSE PRESS
     // ==================================
 
-    carousel.addEventListener("pointerdown", function (e) {
+   carousel.addEventListener("pointerdown", function (e) {
 
-        if (e.pointerType === "mouse" && e.button !== 0) {
-            return;
-        }
+    if (e.pointerType === "mouse" && e.button !== 0) {
+        return;
+    }
 
-        isDragging = true;
-        moved = false;
+    isDragging = true;
+    moved = false;
 
-        startX = e.clientX;
+    startX = e.clientX;
 
-        animation = track.getAnimations()[0];
+    animation = track.getAnimations()[0];
 
-        startTime = animation
-            ? animation.currentTime || 0
-            : 0;
+    startTime = animation
+        ? animation.currentTime || 0
+        : 0;
 
-        pauseCarousel();
+    pauseCarousel();
 
-        carousel.classList.add("is-dragging");
+    carousel.classList.add("is-dragging");
 
-        try {
-            carousel.setPointerCapture(e.pointerId);
-        } catch (err) {}
+    // IMPORTANT:
+    // Do not capture the pointer immediately.
+    // Allow normal anchor clicks to work.
 
-    });
-
+});
     // ==================================
     // DRAG LEFT / RIGHT
     // ==================================
 
-    carousel.addEventListener("pointermove", function (e) {
+carousel.addEventListener("pointermove", function (e) {
 
-        if (!isDragging || !animation) return;
+    if (!isDragging || !animation) return;
 
-        const deltaX = e.clientX - startX;
+    const deltaX = e.clientX - startX;
 
-        if (Math.abs(deltaX) > threshold) {
-            moved = true;
-        }
+    if (Math.abs(deltaX) > threshold && !moved) {
 
-        if (!moved) return;
+        moved = true;
 
-        const distance = track.scrollWidth / 2;
+        // Capture pointer only when actual dragging begins
+        try {
+            carousel.setPointerCapture(e.pointerId);
+        } catch (err) {}
+    }
 
-        const duration = animation.effect
-            .getTiming().duration;
+    if (!moved) return;
 
-        if (!distance || !duration ||
-            duration === Infinity) return;
+    const distance = track.scrollWidth / 2;
 
-        animation.currentTime = Math.max(
-            0,
-            startTime - (deltaX / distance) * duration
-        );
+    const duration = animation.effect.getTiming().duration;
 
-    });
+    if (!distance || !duration || duration === Infinity) {
+        return;
+    }
+
+    animation.currentTime = Math.max(
+        0,
+        startTime - (deltaX / distance) * duration
+    );
+
+});
 
     // ==================================
     // RELEASE TOUCH / MOUSE
